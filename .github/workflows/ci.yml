@@ -1,0 +1,58 @@
+name: Azi Ide CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  rust-engine:
+    name: Rust Engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test engine
+        working-directory: engine
+        run: cargo test --locked --verbose || cargo test --verbose
+      - name: Build engine (release)
+        working-directory: engine
+        run: cargo build --release
+      - name: Upload engine artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: azide-engine-${{ matrix.os }}
+          path: |
+            engine/target/release/azide-engine*
+            engine/target/release/libazide_engine.*
+
+  flutter-ui:
+    name: Flutter UI (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Bootstrap Windows runner files
+        working-directory: app
+        run: flutter create --platforms=windows .
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+      - name: Analyze Dart code
+        working-directory: app
+        run: flutter analyze
+      - name: Build Windows desktop app
+        working-directory: app
+        run: flutter build windows --release
+      - name: Upload Flutter Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: azide-flutter-windows
+          path: app/build/windows/x64/runner/Release/

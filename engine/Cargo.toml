@@ -1,0 +1,14 @@
+[package]
+name = "azide-engine"
+version = "0.0.1-alpha"
+edition = "2021"
+description = "Azi Ide core engine written from scratch in Rust"
+
+[lib]
+name = "azide_engine"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "azide-engine"
+path = "src/main.rs"
