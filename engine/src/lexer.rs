@@ -15,6 +15,31 @@ pub struct Token {
     pub end: usize,
 }
 
+pub fn detect_language(path: &str) -> &'static str {
+    let ext = path
+        .rsplit('.')
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    match ext.as_str() {
+        "rs" => "rust",
+        "dart" => "dart",
+        "py" | "pyw" => "python",
+        "js" | "mjs" | "cjs" | "jsx" => "javascript",
+        "ts" | "mts" | "cts" | "tsx" => "typescript",
+        "c" | "h" => "c",
+        "cpp" | "cc" | "cxx" | "hpp" | "hh" => "cpp",
+        "go" => "go",
+        "json" | "jsonc" => "json",
+        "yaml" | "yml" => "yaml",
+        "toml" => "toml",
+        "sh" | "bash" | "zsh" => "shell",
+        "sql" => "sql",
+        "md" | "markdown" => "markdown",
+        _ => "text",
+    }
+}
+
 fn is_keyword(lang: &str, word: &str) -> bool {
     match lang {
         "rust" | "rs" => matches!(
@@ -67,6 +92,127 @@ fn is_keyword(lang: &str, word: &str) -> bool {
                 | "required"
                 | "override"
         ),
+        "python" => matches!(
+            word,
+            "def" | "class"
+                | "import"
+                | "from"
+                | "as"
+                | "return"
+                | "if"
+                | "elif"
+                | "else"
+                | "for"
+                | "while"
+                | "break"
+                | "continue"
+                | "pass"
+                | "try"
+                | "except"
+                | "finally"
+                | "with"
+                | "async"
+                | "await"
+                | "True"
+                | "False"
+                | "None"
+        ),
+        "javascript" | "typescript" => matches!(
+            word,
+            "function" | "const"
+                | "let"
+                | "var"
+                | "class"
+                | "return"
+                | "if"
+                | "else"
+                | "for"
+                | "while"
+                | "switch"
+                | "case"
+                | "import"
+                | "export"
+                | "from"
+                | "async"
+                | "await"
+                | "try"
+                | "catch"
+                | "true"
+                | "false"
+                | "null"
+                | "undefined"
+                | "interface"
+                | "type"
+        ),
+        "c" | "cpp" => matches!(
+            word,
+            "int" | "float"
+                | "double"
+                | "char"
+                | "void"
+                | "bool"
+                | "struct"
+                | "class"
+                | "const"
+                | "return"
+                | "if"
+                | "else"
+                | "for"
+                | "while"
+                | "switch"
+                | "case"
+                | "namespace"
+                | "using"
+                | "auto"
+                | "true"
+                | "false"
+                | "nullptr"
+        ),
+        "go" => matches!(
+            word,
+            "package" | "import"
+                | "func"
+                | "var"
+                | "const"
+                | "type"
+                | "struct"
+                | "interface"
+                | "return"
+                | "if"
+                | "else"
+                | "for"
+                | "range"
+                | "switch"
+                | "case"
+                | "go"
+                | "defer"
+                | "true"
+                | "false"
+                | "nil"
+        ),
+        "sql" => matches!(
+            word.to_ascii_uppercase().as_str(),
+            "SELECT"
+                | "FROM"
+                | "WHERE"
+                | "INSERT"
+                | "INTO"
+                | "UPDATE"
+                | "DELETE"
+                | "CREATE"
+                | "TABLE"
+                | "JOIN"
+                | "ON"
+                | "ORDER"
+                | "BY"
+                | "GROUP"
+                | "LIMIT"
+        ),
+        "shell" => matches!(
+            word,
+            "if" | "then" | "else" | "fi" | "for" | "in" | "do" | "done" | "case" | "esac" | "echo"
+        ),
+        "json" | "yaml" | "toml" => matches!(word, "true" | "false" | "null"),
         _ => false,
     }
 }
