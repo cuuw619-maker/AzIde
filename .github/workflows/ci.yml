@@ -1,4 +1,4 @@
-name: Azi Ide CI (Windows)
+name: Azi Ide CI (Linux)
 
 on:
   push:
@@ -8,11 +8,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-windows:
-    name: Build Azi Ide (Windows)
-    runs-on: windows-latest
+  build-linux:
+    name: Build Azi Ide (Linux)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Linux desktop dependencies for Flutter
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -24,21 +29,13 @@ jobs:
         working-directory: engine
         run: cargo build --release
 
-      - name: Upload Rust engine artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: azide-engine-windows
-          path: |
-            engine/target/release/azide-engine.exe
-            engine/target/release/azide_engine.dll
-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
-      - name: Bootstrap Windows runner files
+      - name: Bootstrap Linux runner files
         working-directory: app
-        run: flutter create --platforms=windows .
+        run: flutter create --platforms=linux .
 
       - name: Get Flutter dependencies
         working-directory: app
@@ -48,18 +45,17 @@ jobs:
         working-directory: app
         run: flutter analyze
 
-      - name: Build Windows desktop app
+      - name: Build Linux desktop app
         working-directory: app
-        run: flutter build windows --release
+        run: flutter build linux --release
 
       - name: Bundle Rust engine with Flutter app
-        shell: pwsh
         run: |
-          Copy-Item "engine/target/release/azide-engine.exe" "app/build/windows/x64/runner/Release/" -Force
-          Copy-Item "engine/target/release/azide_engine.dll" "app/build/windows/x64/runner/Release/" -Force
+          cp engine/target/release/azide-engine app/build/linux/x64/release/bundle/
+          cp engine/target/release/libazide_engine.so app/build/linux/x64/release/bundle/
 
-      - name: Upload Azi Ide Windows artifact
+      - name: Upload Azi Ide Linux artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AzIde-0.0.1-alpha-windows
-          path: app/build/windows/x64/runner/Release/
+          name: AzIde-0.0.1-alpha-linux
+          path: app/build/linux/x64/release/bundle/
